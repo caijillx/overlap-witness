@@ -1,0 +1,17 @@
+{
+  "name": "overlap-witness",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "private": true,
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4"
+  },
+  "scripts": {
+    "test": "node --test witness.test.mjs",
+    "demo": "node demo.mjs",
+    "verify": "node proof.mjs"
+  }
+}
