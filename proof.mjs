@@ -18,7 +18,7 @@ const box = (...args) => run('box','knolo-box',...args);
 const json = f => JSON.parse(readFileSync(f,'utf8'));
 const write = (f,x) => writeFileSync(f,JSON.stringify(x,null,2)+'\n');
 const rebuild = process.argv[2] === '--build';
-const out = rebuild ? resolve(process.argv[3] || 'fresh-proof') : join(source,'proof');
+const out = rebuild ? resolve(process.argv[3] || 'fresh-proof') : join(home,'evidence');
 const image = join(out,'skills.v5'), policy = join(out,'policy.json');
 const config = join(home,'mount.json');
 const file = (id, kind) => join(out,id+'.'+kind+'.json');
@@ -72,6 +72,17 @@ async function query(pin) {
 }
 
 try {
+  // The portable distribution stores the V5 bytes as integers and the receipts
+  // as JSON. Expand only the fixed file list, in a disposable directory.
+  if (!rebuild) {
+    const data = json(join(source,'proof','portable.json'));
+    mkdirSync(out);
+    writeFileSync(image,Buffer.from(data['skills.v5']));
+    for (const name of ['pin.json','policy.json']) write(join(out,name),data[name]);
+    for (const id of Object.keys(examples)) {
+      for (const kind of ['receipt','verify','cite']) write(file(id,kind),data[id+'.'+kind+'.json']);
+    }
+  }
   if (rebuild) {
     mkdirSync(out);
     const cfg = join(home,'box.json');
