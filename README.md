@@ -27,9 +27,9 @@ Give counts for the same population and period. Omit `any` if unknown. Use integ
 
 | Result | Action | Rule | Replay | Cite |
 |---|---|---|---|---|
-| Ambiguous | Return two possible tables, the step size and the missing count to request. | [Rule](rules/ambiguous/SKILL.md) | [Verify](proof/ambiguous.verify.json) | [Cite](proof/ambiguous.cite.json) |
-| Exact | Return the unique counts, not identities. | [Rule](rules/exact/SKILL.md) | [Verify](proof/exact.verify.json) | [Cite](proof/exact.cite.json) |
-| Impossible | Name two conflicting constraints. Do not silently repair the counts. | [Rule](rules/impossible/SKILL.md) | [Verify](proof/impossible.verify.json) | [Cite](proof/impossible.cite.json) |
+| Ambiguous | Return two possible tables, the step size and the missing count to request. | [Rule](rules/ambiguous/SKILL.md) | [Verify](proof/portable.json) | [Cite](proof/portable.json) |
+| Exact | Return the unique counts, not identities. | [Rule](rules/exact/SKILL.md) | [Verify](proof/portable.json) | [Cite](proof/portable.json) |
+| Impossible | Name two conflicting constraints. Do not silently repair the counts. | [Rule](rules/impossible/SKILL.md) | [Verify](proof/portable.json) | [Cite](proof/portable.json) |
 
 In the impossible example, among six A tickets, five also carry B and five also carry C. At least four must carry both. Yet BC is reported as zero. Each two-tag table is individually possible; the three together are not.
 
@@ -46,18 +46,18 @@ npm run verify
 node proof.mjs --build fresh-proof
 ```
 
-- `verify` mounts the included [V5 image](proof/skills.v5) and policy under a temporary home. For each example it sends just the quoted rule heading, not the input counts, via MCP stdio. It requires one matching hit, checks the full source text, exports and verifies a fresh redacted receipt, then checks the stored query plan and object against that live hit. A valid receipt from the wrong branch is not sufficient. Finally it replays all three shipped bundles and compares the verify and cite JSON.
+- `verify` mounts the included [V5 image](proof/portable.json) and policy under a temporary home. For each example it sends just the quoted rule heading, not the input counts, via MCP stdio. It requires one matching hit, checks the full source text, exports and verifies a fresh redacted receipt, then checks the stored query plan and object against that live hit. A valid receipt from the wrong branch is not sufficient. Finally it replays all three shipped bundles and compares the verify and cite JSON.
 - `--build` builds from the three named Markdown sources in isolation, exports the skills scope and generates a new proof directory. Use a new directory each time. Receipt timestamps, IDs and bundle hashes can change. Never replace the shipped evidence with a partial run.
 - The receipt checks query integrity, **not** the truth of the input counts, arithmetic or interpretation. The tests check the solver. The two example populations are witnesses, not inferred identities.
 
-Inspect one bundle directly:
+The [portable evidence file](proof/portable.json) stores the complete image as a byte array alongside the policy, pin, three redacted receipts and all six original CLI outputs. Verification unpacks these into a disposable directory. To inspect a newly rebuilt bundle after the build command above:
 
 ```sh
-node node_modules/@knolo/cli/bin/knolo.mjs receipt verify proof/ambiguous.receipt.json --pack proof/skills.v5
-node node_modules/@knolo/cli/bin/knolo.mjs receipt cite proof/ambiguous.receipt.json --pack proof/skills.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt verify fresh-proof/ambiguous.receipt.json --pack fresh-proof/skills.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite fresh-proof/ambiguous.receipt.json --pack fresh-proof/skills.v5
 ```
 
-[Pin](proof/pin.json) · [Knolo receipt guide](https://github.com/HiveForensics-AI/knolo-core/blob/main/docs/guides/receipt-bundle.md)
+[Pin](proof/portable.json) · [Knolo receipt guide](https://github.com/HiveForensics-AI/knolo-core/blob/main/docs/guides/receipt-bundle.md)
 
 ```text
 sha256     661464ed0c9ff0634b9f55dc8f9f52969f18f9072ba171a39db9810512e9339d
